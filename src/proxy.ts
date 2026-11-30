@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { ADMIN_AUTH_ENABLED } from "@/lib/admin/auth-toggle";
 import { isAdminRequest } from "@/lib/admin/auth";
 
 /**
@@ -14,6 +15,10 @@ const PUBLIC_PATHS = new Set([
 ]);
 
 export function proxy(request: NextRequest) {
+  /* تعطيل مؤقت بطلب المستخدم — انظر src/lib/admin/auth-toggle.ts
+     لإعادة التفعيل بسطر واحد دون لمس منطق المصادقة أدناه. */
+  if (!ADMIN_AUTH_ENABLED) return NextResponse.next();
+
   if (PUBLIC_PATHS.has(request.nextUrl.pathname)) return NextResponse.next();
 
   if (!isAdminRequest(request)) {

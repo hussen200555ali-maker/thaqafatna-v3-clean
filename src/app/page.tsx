@@ -36,6 +36,7 @@ import { GameContainer } from "@/components/game/game-container";
 import { LevelLoading } from "@/components/game/level-loading";
 import { AdminPanel } from "@/components/admin/admin-panel";
 import { AdminLogin } from "@/components/admin/admin-login";
+import { ADMIN_AUTH_ENABLED } from "@/lib/admin/auth-toggle";
 import {
   recordLevelResult,
   useBadges,
@@ -206,9 +207,14 @@ export default function Home() {
     };
   });
 
-  /** فتح لوحة التحكم الشاملة — يتحقق الخادم من الجلسة أولاً */
+  /** فتح لوحة التحكم الشاملة — المصادقة معطّلة مؤقتاً بطلب المستخدم،
+      فتُفتح اللوحة مباشرة؛ أُبقي مسار التحقق أدناه كما هو لإعادة التفعيل. */
   const openAdminPanel = async () => {
     document.querySelectorAll("audio").forEach((audio) => audio.pause());
+    if (!ADMIN_AUTH_ENABLED) {
+      setAdminState("ok");
+      return;
+    }
     setAdminState("checking");
     try {
       const response = await fetch("/api/admin/session", { cache: "no-store" });
